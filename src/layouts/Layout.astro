@@ -3,11 +3,74 @@ import ProfileSidebar from "@/components/ProfileSidebar.astro";
 import "@/styles/global.css";
 
 interface Props {
-	title: string;
-	description: string;
+  title: string;
+  description: string;
+  /**
+   * URL canónica de la página (ej. https://tudominio.com/).
+   * Si no se pasa, se usa PUBLIC_SITE_URL del entorno.
+   */
+  canonicalUrl?: string;
+  /**
+   * Imagen para Open Graph / Twitter Cards (ej. /og-image.jpg).
+   * Debe existir en public/.
+   */
+  ogImage?: string;
+  /** Nombre de usuario de Twitter/X sin @ (ej. mat0wa3). */
+  twitterCreator?: string;
+  /** Nombre de usuario de la organización en Twitter/X sin @. */
+  twitterSite?: string;
+  /** Nombre completo de la persona u organización. */
+  authorName?: string;
 }
 
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  canonicalUrl = import.meta.env.PUBLIC_SITE_URL ?? 'https://tu-dominio-real.com',
+  ogImage = '/og-image.jpg',
+  twitterCreator,
+  twitterSite,
+  authorName = 'Mateo López Muñoz',
+} = Astro.props;
+
+const siteUrl = canonicalUrl.replace(/\/$/, '');
+const imageUrl = ogImage.startsWith('http') ? ogImage : `${siteUrl}${ogImage}`;
+
+// Datos estructurados JSON-LD para motores de búsqueda
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}#person`,
+      name: authorName,
+      jobTitle: 'Fullstack Developer & DevSecOps Engineer',
+      url: siteUrl,
+      sameAs: [],
+      image: imageUrl,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}#website`,
+      url: siteUrl,
+      name: authorName,
+      description,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${siteUrl}?q={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}#webpage`,
+      url: canonicalUrl,
+      name: title,
+      description,
+      isPartOf: { '@id': `${siteUrl}#website` },
+    },
+  ],
+};
 ---
 
 <!doctype html>
@@ -15,22 +78,52 @@ const { title, description } = Astro.props;
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="description" content={description} />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="index, follow" />
+		<meta name="author" content={authorName} />
+		<meta name="keywords" content="Mateo López, desarrollador fullstack, DevSecOps, portafolio, desarrollador web, Ingeniero de software" />
+
+		<link rel="canonical" href={canonicalUrl} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
+
 		<title>{title}</title>
+
+		<!-- Open Graph / Facebook -->
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:site_name" content={authorName} />
+		<meta property="og:image" content={imageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:locale" content="es_ES" />
+		<meta property="og:locale:alternate" content="en_US" />
+
+		<!-- Twitter Cards -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:url" content={canonicalUrl} />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={imageUrl} />
+		{twitterCreator && <meta name="twitter:creator" content={`@${twitterCreator}`} />}
+		{twitterSite && <meta name="twitter:site" content={`@${twitterSite}`} />}
+
+		<!-- Datos estructurados (JSON-LD) -->
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 	</head>
 	<body class="font-sans antialiased">
 		<div class="relative min-h-screen bg-background">
-		<div class="pointer-events-none fixed inset-0 bg-grid opacity-40" aria-hidden="true"></div>
-		<div class="pointer-events-none fixed -top-40 left-1/4 size-144 rounded-full bg-primary/10 blur-[120px]" aria-hidden="true"></div>
+			<div class="pointer-events-none fixed inset-0 bg-grid opacity-40" aria-hidden="true"></div>
+			<div class="pointer-events-none fixed -top-40 left-1/4 size-144 rounded-full bg-primary/10 blur-[120px]" aria-hidden="true"></div>
 
-		<main class="relative mx-auto max-w-6xl px-6 sm:px-10 lg:flex lg:gap-12 lg:px-12">
-			<ProfileSidebar/>
-			<div class="py-16 lg:w-[56%] lg:py-24">
-				<slot />
-			</div>
-		</main>
-	</div>
+			<main class="relative mx-auto max-w-6xl px-6 sm:px-10 lg:flex lg:gap-12 lg:px-12">
+				<ProfileSidebar/>
+				<div class="py-16 lg:w-[56%] lg:py-24">
+					<slot />
+				</div>
+			</main>
+		</div>
 	</body>
 </html>

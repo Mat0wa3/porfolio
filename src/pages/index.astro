@@ -7,7 +7,15 @@ import ContactSection from "@/sections/ContactSection.astro"
 import FooterSection from "@/sections/FooterSection.astro"
 ---
 
-<Layout title="Mateo López - Fullstack Developer & DevSecOps Engineer" description="Portafolio de Mateo López, desarrollador fullstack e ingeniero DevSecOps construyendo seguro, sistemas automatizados desde la base de datos hasta el despliegue.">
+<Layout
+	title="Mateo López - Fullstack Developer & DevSecOps Engineer"
+	description="Portafolio de Mateo López, desarrollador fullstack e ingeniero DevSecOps. Construyo software seguro, sistemas automatizados desde la base de datos hasta el despliegue."
+	canonicalUrl={import.meta.env.PUBLIC_SITE_URL ?? 'https://mateolopezmunoz.com'}
+	ogImage="/Mateo.webp"
+	twitterCreator="mat0wa3"
+	twitterSite="mat0wa3"
+	authorName="Mateo López Muñoz"
+>
 	<ExperienceSection/>
 	<ProjectsSection/>
 	<AboutSection/>
