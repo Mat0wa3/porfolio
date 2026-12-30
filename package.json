@@ -1,8 +1,8 @@
 {
-  "name": "Portafolios de Mateo López Muñoz",
+  "name": "portafolio_dev_mateo_lopez_munoz",
   "type": "module",
-  "version": "1.0.0",
-  "packageManager": "pnpm@10.30.3",
+  "version": "2.0.0",
+  "packageManager": "bun@1.4.4",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -15,12 +15,13 @@
   },
   "dependencies": {
     "@astrojs/check": "0.9.9",
+    "@astrojs/vercel": "^12.0.3",
     "@tailwindcss/vite": "4.3.1",
     "astro": "7.0.2",
     "tailwindcss": "4.3.1",
     "typescript": "6.0.3"
   },
   "devDependencies": {
-    "pnpm": "10.30.3"
+    "@astrojs/sitemap": "^3.7.8"
   }
 }
